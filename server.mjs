@@ -10,7 +10,9 @@ const envText = await fs.readFile(path.join(root, '.env'), 'utf8').catch(() => '
 const apiKey = (process.env.OPENAI_API_KEY || envText.match(/^OPENAI_API_KEY=(.+)$/m)?.[1] || '').trim();
 const port = Number(process.argv[2] || process.env.PORT || 4173);
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
-const listingTemplate = path.join(root, 'templates', 'listing-template.xlsx');
+const listingTemplate = await fs.access(path.join(root, 'templates', 'listing-template.xlsx'))
+  .then(() => path.join(root, 'templates', 'listing-template.xlsx'))
+  .catch(() => path.join(root, 'listing-template.xlsx'));
 const reservedNamesPath = path.join(root, 'data', 'reserved-style-names.json');
 let nameReservationQueue = Promise.resolve();
 
