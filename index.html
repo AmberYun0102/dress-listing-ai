@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dress Listing AI</title>
+    <link rel="stylesheet" href="styles.css?v=3" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand" aria-label="Dress Listing AI home">
+          <span class="brand-mark">D</span>
+          <span>Dress Listing AI</span>
+        </div>
+        <div class="avatar" aria-label="Current user">OP</div>
+      </header>
+
+      <section id="list-view">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">PRODUCT WORKSPACE</p>
+          <h1>Listing tasks</h1>
+          <p class="page-copy">Create and track dress listing tasks in one place.</p>
+        </div>
+        <button id="create-task" class="primary-button" type="button">
+          <span aria-hidden="true">+</span> New listing task
+        </button>
+      </section>
+
+      <section class="task-panel" aria-labelledby="tasks-heading">
+        <div class="panel-header">
+          <h2 id="tasks-heading">All tasks</h2>
+          <div class="panel-actions">
+            <label class="select-all"><input id="select-all" type="checkbox" /> Select all</label>
+            <button id="export-selected" class="secondary-button" type="button" disabled>Export selected</button>
+            <span id="task-count" class="count-badge">0 tasks</span>
+          </div>
+        </div>
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">✦</div>
+          <h3>No listing tasks yet</h3>
+          <p>Start a task to prepare a dress listing for review.</p>
+          <button id="empty-create-task" class="secondary-button" type="button">Create your first task</button>
+        </div>
+        <div id="task-list" class="task-list" hidden></div>
+      </section>
+      </section>
+
+      <section id="form-view" class="form-view" hidden aria-labelledby="form-title">
+        <button id="back-to-list" class="back-button" type="button">← Back to tasks</button>
+        <div class="form-heading">
+          <p class="eyebrow">NEW LISTING TASK</p>
+          <h1 id="form-title">Basic product information</h1>
+          <p class="page-copy">Add the details that will be used in the future listing.</p>
+        </div>
+        <form id="task-form" class="task-form" novalidate>
+          <label for="product-id">Product ID <span aria-hidden="true">*</span></label>
+          <input id="product-id" name="productId" type="text" placeholder="e.g. DRS-2026-001" autocomplete="off" required />
+          <p class="field-note">This ID will be used to name the listing task and draft.</p>
+
+          <fieldset class="image-fieldset">
+            <legend>Dress images <span aria-hidden="true">*</span></legend>
+            <p class="field-note">Upload one front view and one back view.</p>
+            <div class="image-upload-grid">
+              <div class="image-upload-card">
+                <p class="image-label">Front view</p>
+                <input id="front-image" class="visually-hidden" type="file" accept="image/*" />
+                <label for="front-image" id="front-image-trigger" class="image-dropzone">Upload front image</label>
+                <div id="front-preview" class="image-preview" hidden>
+                  <img alt="Front dress preview" />
+                  <button class="remove-image" data-image="front" type="button">Remove</button>
+                </div>
+              </div>
+              <div class="image-upload-card">
+                <p class="image-label">Back view</p>
+                <input id="back-image" class="visually-hidden" type="file" accept="image/*" />
+                <label for="back-image" id="back-image-trigger" class="image-dropzone">Upload back image</label>
+                <div id="back-preview" class="image-preview" hidden>
+                  <img alt="Back dress preview" />
+                  <button class="remove-image" data-image="back" type="button">Remove</button>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+          <button id="analyze-images" class="secondary-button" type="button">Analyze images</button>
+          <p id="analysis-status" class="field-note"></p>
+          <pre id="analysis-result" class="analysis-result" hidden></pre>
+          <section id="draft-tools" class="draft-tools" hidden>
+            <p class="field-label">STYLE NAME</p>
+            <p id="draft-name-status" class="name-status">Listing title: not generated</p>
+            <div class="draft-tool-actions"><button id="draft-generate-name" class="secondary-button" type="button">Generate name</button><button id="draft-description" class="secondary-button" type="button">Description</button></div>
+          </section>
+          <section class="draft-tools">
+            <p class="field-label">English Description</p>
+            <label for="occasion">Occasion <span aria-hidden="true">*</span></label>
+            <input id="occasion" name="occasion" type="text" placeholder="e.g. Wedding guest, formal evening" required />
+            <p class="field-note">Used to tailor the English description.</p>
+            <label for="fabric">Fabric</label>
+            <input id="fabric" name="fabric" type="text" placeholder="e.g. Chiffon, satin, lace" />
+            <p class="field-note">Used in the English description and bulleted details.</p>
+            <textarea id="inline-description" rows="7" placeholder="Generate or edit the English description here."></textarea>
+            <div class="draft-tool-actions"><button id="inline-generate-description" class="secondary-button" type="button">Generate description</button><button id="inline-save-description" class="secondary-button" type="button">Save description</button></div>
+          </section>
+          <section class="visual-details"><p class="field-label">Visual attributes <span class="field-note">AI recommendations can be verified and adjusted.</span></p><div id="standard-attributes" class="visual-grid"></div></section>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button id="cancel-form" class="secondary-button" type="button">Cancel</button>
+            <button id="export-excel" class="secondary-button" type="button">Export Excel</button>
+            <button id="save-draft" class="primary-button" type="button">Save as draft</button>
+          </div>
+        </form>
+      </section>
+      <section id="details-view" class="form-view" hidden aria-labelledby="details-title">
+        <button id="back-from-details" class="back-button" type="button">Back to tasks</button>
+        <div class="form-heading"><p class="eyebrow">BULLETED DETAILS</p><h1 id="details-title">Confirm product details</h1><p class="page-copy">Review auto-filled fields and add construction details.</p></div>
+        <div class="task-form">
+          <div class="auto-field"><span>Fabric</span><strong id="detail-fabric">-</strong><small>Auto-read from the draft</small></div>
+          <div class="construction-field"><p class="field-label">Construction details</p><label class="check-label"><input id="detail-lined" type="checkbox" /> Fully lined</label><label class="check-label"><input id="detail-half-lined" type="checkbox" /> Half lined</label><label class="check-label"><input id="detail-boning" type="checkbox" /> Boning</label><label class="check-label"><input id="detail-cups" type="checkbox" /> Cups</label></div>
+          <fieldset class="construction-field"><legend class="field-label">Zipper</legend><label class="check-label"><input id="detail-zipper-side" name="detail-zipper" type="radio" value="Side Zipper" /> Side Zipper</label><label class="check-label"><input id="detail-zipper-hidden-back" name="detail-zipper" type="radio" value="Hidden Back Zipper" /> Hidden Back Zipper</label><label class="check-label"><input id="detail-zipper-lace-up" name="detail-zipper" type="radio" value="Self-tie lace-up" /> Self-tie lace-up</label></fieldset>
+          <fieldset class="construction-field"><legend class="field-label">Straps</legend><label class="check-label"><input id="detail-straps-removable-adjustable" name="detail-straps" type="radio" value="Removable, adjustable straps" /> Removable, adjustable straps</label><label class="check-label"><input id="detail-straps-removable" name="detail-straps" type="radio" value="Removable straps" /> Removable straps</label><label class="check-label"><input id="detail-straps-adjustable" name="detail-straps" type="radio" value="Adjustable straps" /> Adjustable straps</label></fieldset>
+          <label for="detail-other">Other information</label><input id="detail-other" type="text" placeholder="e.g. With Scarf" /><p class="field-note">Optional. It will not appear in the listing when left blank.</p>
+          <div class="auto-field"><span>Style</span><strong id="detail-style">-</strong><small>Auto-read from Product ID</small></div>
+          <div class="preview-block"><p class="field-label">Bulleted Details preview</p><ul id="details-preview"></ul></div>
+          <div class="form-actions"><button id="cancel-details" class="secondary-button" type="button">Cancel</button><button id="save-details" class="primary-button" type="button">Save details</button></div>
+        </div>
+      </section>
+      <section id="description-view" class="form-view" hidden aria-labelledby="description-title">
+        <button id="back-from-description" class="back-button" type="button">Back to tasks</button>
+        <div class="form-heading"><p class="eyebrow">ENGLISH DESCRIPTION</p><h1 id="description-title">Review product description</h1><p class="page-copy">Edit the generated draft before saving.</p></div>
+        <div class="task-form">
+          <label for="description-text">Description</label>
+          <textarea id="description-text" rows="8"></textarea>
+          <p class="field-note">Only confirmed draft information is used in the generated text.</p>
+          <div class="form-actions"><button id="regenerate-description" class="secondary-button" type="button">Regenerate</button><button id="save-description" class="primary-button" type="button">Save description</button></div>
+        </div>
+      </section>
+    </main>
+
+    <template id="task-template">
+      <article class="task-row">
+        <div class="task-icon" aria-hidden="true">✦</div>
+        <div class="task-details">
+          <h3>Product ID</h3>
+          <p>Draft · Created just now</p>
+        </div>
+        <span class="draft-badge">Draft</span>
+        <button class="description-button" type="button">Description</button>
+        <button class="details-button" type="button">Details</button>
+        <button class="edit-button" type="button">Edit</button>
+        <button class="delete-button" type="button" aria-label="Delete draft">Delete</button>
+      </article>
+    </template>
+    <script type="module" src="app.js?v=34"></script>
+  </body>
+</html>

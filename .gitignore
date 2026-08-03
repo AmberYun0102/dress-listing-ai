@@ -1,0 +1,5 @@
+.env
+node_modules/
+.listing-export-*.xlsx
+.listing-export-*.xlsx.inspect.ndjson
+data/reserved-style-names.json
