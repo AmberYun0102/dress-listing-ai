@@ -7,7 +7,7 @@
     "start": "node server.mjs"
   },
   "dependencies": {
-    "@oai/artifact-tool": "2.8.31"
+    "exceljs": "4.4.0"
   },
   "engines": {
     "node": ">=20"

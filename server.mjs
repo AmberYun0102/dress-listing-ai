@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FileBlob, SpreadsheetFile } from '@oai/artifact-tool';
+import ExcelJS from 'exceljs';
 import { historicalNames, prohibitedBrandNames } from './used-names.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -98,15 +98,15 @@ const server = http.createServer(async (req, res) => {
       const payload = JSON.parse(raw);
       const drafts = Array.isArray(payload.drafts) ? payload.drafts : [payload];
       if (!drafts.length || drafts.some((draft) => !draft.id)) return send(res, 400, JSON.stringify({ error: 'Every exported draft needs a Product ID.' }));
-      const input = await FileBlob.load(listingTemplate);
-      const workbook = await SpreadsheetFile.importXlsx(input);
-      const sheet = workbook.worksheets.getItemAt(0);
-      sheet.getRange(`A2:AJ${drafts.length + 1}`).values = drafts.map(listingRow);
-      const file = await SpreadsheetFile.exportXlsx(workbook);
-      const exportPath = path.join(root, `.listing-export-${Date.now()}-${Math.random().toString(36).slice(2)}.xlsx`);
-      await file.save(exportPath);
-      const bytes = await fs.readFile(exportPath);
-      await fs.rm(exportPath, { force: true });
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(await fs.readFile(listingTemplate));
+      const sheet = workbook.worksheets[0];
+      drafts.forEach((draft, rowOffset) => {
+        listingRow(draft).forEach((value, columnOffset) => {
+          sheet.getCell(rowOffset + 2, columnOffset + 1).value = value;
+        });
+      });
+      const bytes = Buffer.from(await workbook.xlsx.writeBuffer());
       res.writeHead(200, {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         'Content-Disposition': `attachment; filename="listing-drafts.xlsx"`,
